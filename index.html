@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kardex Salud Ocupacional IPEN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ejecutivo, clínico, sereno. IDEA: un kardex de almacén médico — fichas, lotes, semáforo de vencimientos.
+   PICTURE: la propia herramienta (tablas, alertas, formularios). COLOUR: azul marino institucional, celeste médico, semáforo verde/ámbar/naranja/rojo.
+   TYPE: Public Sans (tipografía de gobierno). LAYOUT: barra lateral fija + área de trabajo; en móvil barra inferior. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F8FAFC,#0a1621);--card:light-dark(#fff,#102332);--ink:light-dark(#0f1c2a,#e5edf5);--mut:light-dark(#5b6b7c,#9fb1c3);--line:light-dark(#e3e9f0,#1f3547);
+--navy:#0B3C5D;--sky:#0284C7;--green:#15803D;--amber:#D97706;--orange:#EA580C;--red:#DC2626;
+--skyS:light-dark(#e0f2fe,#0c2c42);--greenS:light-dark(#dcfce7,#0d2e1b);--amberS:light-dark(#fef3c7,#33260a);--orangeS:light-dark(#ffedd5,#3a1d0b);--redS:light-dark(#fee2e2,#3b1214);--navyS:light-dark(#e2ebf3,#16324a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8.5em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:12px;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{background:var(--navy);color:#dbe7f1;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:22px 14px}
+.brand{display:flex;gap:11px;align-items:center;padding:0 8px 22px;border-bottom:1px solid #ffffff1f;margin-bottom:14px}
+.brand svg{flex:none}
+.brand b{display:block;color:#fff;font-size:15px;line-height:1.2}
+.brand small{font-size:12px;color:#9fc0d8}
+.nav a{display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:10px;color:#c6d7e6;text-decoration:none;font-weight:500;min-height:44px}
+.nav a:hover{background:#ffffff12;color:#fff}
+.nav a.on{background:#fff;color:var(--navy);font-weight:700}
+.nav a .n{margin-left:auto;background:var(--red);color:#fff;border-radius:99px;font-size:11px;font-weight:700;padding:1px 7px}
+.sync{margin-top:auto;font-size:12px;color:#9fc0d8;padding:10px 12px;display:flex;gap:8px;align-items:center}
+.sync i{width:8px;height:8px;border-radius:50%;background:#94a3b8;flex:none}
+.sync.ok i{background:#4ade80}.sync.err i{background:#f87171}
+@media(max-width:760px){
+ .app{grid-template-columns:1fr}
+ .side{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;padding:6px;z-index:30;border-top:1px solid #ffffff22}
+ .brand,.sync{display:none}
+ .nav{display:grid;grid-template-columns:repeat(4,1fr);width:100%;gap:4px}
+ .nav a{flex-direction:column;gap:2px;font-size:11px;padding:7px 2px;text-align:center;position:relative}
+ .nav a .n{position:absolute;top:2px;right:18%}
+ main{padding-bottom:84px!important}
+}
+</style>
+<div class="app">
+<aside class="side">
+ <div class="brand">
+  <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#0284C7"/><path d="M16 9h6v7h7v6h-7v7h-6v-7H9v-6h7z" fill="#fff"/></svg>
+  <div><b>Kardex Salud Ocupacional</b><small>IPEN · Inventario y botiquines</small></div>
+ </div>
+ <nav class="nav">
+  <a href="#dashboard" data-v="dashboard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span>Dashboard y alertas</span><em class="n" id="navN" hidden></em></a>
+  <a href="#almacen" data-v="almacen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-5 9 5v11H3z"/><path d="M8 20v-7h8v7"/></svg><span>Almacén central</span></a>
+  <a href="#distribucion" data-v="distribucion"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M12 11v5M9.5 13.5h5"/></svg><span>Distribución</span></a>
+  <a href="#mantenimiento" data-v="mantenimiento"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Mantenimiento</span></a>
+ </nav>
+ <div class="sync" id="sync"><i></i><span>Conectando…</span></div>
+</aside>
+
+<style>
+main{padding:0 clamp(16px,3vw,36px) 40px}
+.top{display:flex;align-items:center;gap:12px;padding:20px 0 18px;position:sticky;top:0;background:var(--bg);z-index:20}
+.top h1{font-size:clamp(22px,3vw,28px);line-height:1.1;margin:0;font-weight:800;color:light-dark(var(--navy),#fff)}
+.top p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.bell{margin-left:auto;position:relative;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;flex:none}
+.bell b{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border-radius:99px;font-size:11px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px}
+.pop{position:absolute;right:0;top:52px;width:min(380px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px #0b3c5d33;padding:8px;z-index:40;text-align:left;cursor:auto}
+.pop h4{margin:6px 8px 8px;font-size:13px;color:var(--mut);font-weight:600}
+.banner{background:var(--amberS);color:light-dark(#7c4a03,#fcd34d);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:14px}
+.banner[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-size:16px;margin:0 0 12px;font-weight:700}
+.btn{min-height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{border-color:var(--sky)}
+.btn.p{background:var(--sky);border-color:var(--sky);color:#fff}
+.btn.p:hover{background:#0369a1}
+.btn.d{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+.ico{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:transparent;cursor:pointer;display:inline-grid;place-items:center;color:var(--mut)}
+.ico:hover{color:var(--sky);border-color:var(--sky)}.ico.del:hover{color:var(--red);border-color:var(--red)}
+:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+.in,select.in{min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px;width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.bar .grow{flex:1 1 220px}
+.tag{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.t-red{background:var(--redS);color:var(--red)}.t-orange{background:var(--orangeS);color:var(--orange)}.t-amber{background:var(--amberS);color:light-dark(#b45309,#fbbf24)}.t-sky{background:var(--skyS);color:light-dark(var(--sky),#7dd3fc)}.t-green{background:var(--greenS);color:light-dark(var(--green),#4ade80)}.t-navy{background:var(--navyS);color:light-dark(var(--navy),#bcd3e6)}.t-grey{background:var(--line);color:var(--mut)}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--mut);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td .sub{display:block;color:var(--mut);font-size:12px}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+.empty{padding:36px 12px;text-align:center;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:12px;z-index:90;font-weight:600;box-shadow:0 10px 30px #0004;max-width:90vw}
+.toast.e{background:var(--red)}
+@media(max-width:760px){.toast{bottom:90px}}
+[hidden]{display:none!important}
+</style>
+<main>
+ <header class="top">
+  <div><h1 id="ttl">Dashboard y alertas</h1><p id="sub">Estado del inventario de salud ocupacional</p></div>
+  <button class="bell" id="bell" aria-label="Notificaciones"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><b id="bellN" hidden></b><div class="pop" id="pop" hidden></div></button>
+  <button class="bell" id="out" aria-label="Cerrar sesión" title="Cerrar sesión" style="margin-left:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+ </header>
+ <div class="banner" id="banner" hidden></div>
+ <div class="banner" id="seed" hidden style="background:var(--skyS);color:inherit;display:flex;gap:12px;align-items:center;flex-wrap:wrap">La base de datos está vacía. Carga las 21 ubicaciones, las unidades, el catálogo y los productos de ejemplo para empezar.<button class="btn p" id="seedB">Cargar datos iniciales</button></div>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi b{display:block;font-size:clamp(28px,3.4vw,38px);line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px}
+.kpi.red b{color:var(--red)}.kpi.nv b{color:light-dark(var(--navy),#9cc6e6)}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:99px;padding:0 12px;min-height:34px;cursor:pointer;font-size:13px;font-weight:600}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.al{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.al:last-child{border-bottom:0}
+.al .dot{width:12px;height:12px;border-radius:50%}
+.al b{display:block;font-size:14px}.al small{color:var(--mut);font-size:12.5px}
+.legend{display:grid;gap:8px;font-size:13px;color:var(--mut);margin-top:6px}
+.legend div{display:flex;gap:10px;align-items:center}
+.rows{display:grid;gap:10px}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:13px}
+.rw .trk{grid-column:1/-1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.rw .trk i{display:block;height:100%;background:var(--sky);border-radius:99px}
+@media(max-width:1000px){.dgrid{grid-template-columns:1fr}}
+@media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="view" id="v-dashboard">
+ <div class="kpis">
+  <div class="kpi nv"><span>Productos en almacén</span><b id="k1">—</b></div>
+  <div class="kpi"><span>Unidades en stock</span><b id="k2">—</b></div>
+  <div class="kpi red"><span>Vencidos o por vencer (≤ 1 mes)</span><b id="k3">—</b></div>
+  <div class="kpi"><span>Con stock mínimo (≤ 6)</span><b id="k4" style="color:var(--amber)">—</b></div>
+ </div>
+ <div class="dgrid">
+  <div class="card">
+   <h2>Alertas activas</h2>
+   <div class="chips" id="chips"></div>
+   <div id="alList"></div>
+  </div>
+  <div style="display:grid;gap:18px">
+   <div class="card"><h2>Criterios de alerta</h2>
+    <div class="legend">
+     <div><span class="tag t-red">Crítica</span>Vencido o vence hoy</div>
+     <div><span class="tag t-orange">Alta</span>Vence en 1 mes o menos</div>
+     <div><span class="tag t-amber">Media</span>Vence en 3 meses o menos</div>
+     <div><span class="tag t-sky">Preventiva</span>Vence en 6 meses o menos</div>
+     <div><span class="tag t-navy">Stock mínimo</span>Cantidad en almacén ≤ 6</div>
+    </div></div>
+   <div class="card"><h2>Unidades distribuidas por ubicación</h2><div class="rows" id="byLoc"></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="v-almacen" hidden>
+ <div class="bar">
+  <input class="in grow" id="aQ" type="search" placeholder="Buscar por nombre, marca o lote…" aria-label="Buscar">
+  <select class="in" id="aE" style="width:auto" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option>Disponible</option><option>No disponible</option></select>
+  <button class="btn" id="aX"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg>Exportar Excel/CSV</button>
+  <button class="btn p w" id="aN">+ Nuevo producto</button>
+ </div>
+ <div class="card" style="padding:4px 6px">
+  <div class="scroll"><table class="stack"><thead><tr><th>Nombre del producto / Marca</th><th>Lote</th><th>Fec. Venc.</th><th class="num">Cantidad</th><th>Unidad de medida</th><th>Estado</th><th>Alerta</th><th class="w"></th></tr></thead><tbody id="aT"></tbody></table></div>
+ </div>
+ <p id="aC" style="color:var(--mut);font-size:13px"></p>
+</section>
+
+<section class="view" id="v-distribucion" hidden>
+ <div class="bar">
+  <select class="in grow" id="dU" aria-label="Filtrar por ubicación"></select>
+  <input class="in grow" id="dQ" type="search" placeholder="Filtrar por producto o marca…" aria-label="Filtrar por producto">
+  <button class="btn" id="dX">Exportar CSV</button>
+  <button class="btn p w" id="dN">+ Registrar distribución</button>
+ </div>
+ <div class="card" style="padding:4px 6px">
+  <div class="scroll"><table class="stack"><thead><tr><th>Fecha de registro</th><th>Producto / Presentación</th><th>Marca</th><th>Ubicación</th><th class="num">Cantidad</th><th>Origen</th><th class="w"></th></tr></thead><tbody id="dT"></tbody></table></div>
+ </div>
+ <p id="dC" style="color:var(--mut);font-size:13px"></p>
+</section>
+
+<style>
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;align-items:start}
+.addrow{display:flex;gap:8px;margin-bottom:10px}
+.li{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}.li span{flex:1}.li small{color:var(--mut)}
+.lst{max-height:520px;overflow:auto}
+</style>
+<section class="view" id="v-mantenimiento" hidden>
+ <div class="mgrid">
+  <div class="card"><h2>Ubicaciones</h2><p style="margin:-6px 0 12px;color:var(--mut);font-size:13px">Aparecen al instante en el desplegable de Distribución.</p>
+   <form class="addrow w" id="fU"><input class="in" id="nU" placeholder="Ej. Botiquin 12 Nueva sede" required><button class="btn p">Agregar</button></form>
+   <div class="lst" id="lU"></div></div>
+  <div class="card"><h2>Unidades de medida</h2>
+   <form class="addrow w" id="fM"><input class="in" id="nM" placeholder="Ej. Caja x 10" required><button class="btn p">Agregar</button></form>
+   <div class="lst" id="lM"></div></div>
+  <div class="card"><h2>Catálogo base de productos</h2><p style="margin:-6px 0 12px;color:var(--mut);font-size:13px">Sugerencias al registrar productos en almacén.</p>
+   <button class="btn p w" id="nC" style="margin-bottom:10px">+ Agregar al catálogo</button>
+   <div class="lst" id="lC"></div></div>
+ </div>
+</section>
+</main>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:#0b1a2a99;display:grid;place-items:center;z-index:80;padding:16px}
+.ov[hidden]{display:none}
+.md{background:var(--card);border-radius:18px;width:min(520px,100%);max-height:92vh;overflow:auto;padding:22px;box-shadow:0 30px 60px #0006}
+.md h3{margin:0 0 14px;font-size:19px}
+.fg{display:grid;gap:5px;margin-bottom:12px}
+.fg label{font-size:13px;font-weight:600}
+.fg label em{color:var(--red);font-style:normal}
+.fg small{color:var(--mut);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;margin:4px 0 12px}
+.chk input{width:20px;height:20px}
+.mf{display:flex;justify-content:flex-end;gap:10px;margin-top:8px;flex-wrap:wrap}
+.err{color:var(--red);font-size:13px;min-height:18px}
+@media(max-width:480px){.two{grid-template-columns:1fr}}
+</style>
+<div class="ov" id="login" hidden><form class="md" id="fL" style="width:min(400px,100%)">
+ <svg width="44" height="44" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#0284C7"/><path d="M16 9h6v7h7v6h-7v7h-6v-7H9v-6h7z" fill="#fff"/></svg>
+ <h3 style="margin-top:10px">Kardex Salud Ocupacional · IPEN</h3><p style="margin:-6px 0 16px;color:var(--mut);font-size:14px">Ingresa con el usuario que te asignó el administrador.</p>
+ <div class="fg"><label for="lE">Correo</label><input class="in" id="lE" type="email" autocomplete="username" required></div>
+ <div class="fg"><label for="lP">Contraseña</label><input class="in" id="lP" type="password" autocomplete="current-password" required></div>
+ <div class="err" id="lErr"></div><button class="btn p" style="width:100%;justify-content:center">Ingresar</button></form></div>
+<div class="ov" id="ov" hidden><div class="md" role="dialog" aria-modal="true" id="md"></div></div>
+<datalist id="dlCat"></datalist>
+
+<script src="firebase-config.js"></script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import {getFirestore,collection,doc,onSnapshot,setDoc,deleteDoc,runTransaction,writeBatch} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+const cfg=window.FIREBASE_CONFIG;
+if(!cfg||!cfg.apiKey||/PEGA|TU-/.test(cfg.apiKey)){window.KDB={error:'config'}}else{
+ const app=initializeApp(cfg),auth=getAuth(app),fs=getFirestore(app);
+ const num=v=>Number(v)||0;
+ const stockUpd=(p,q)=>{const u={cantidad:q,actualizado:new Date().toISOString()};if(q===0)u.estado='No disponible';else if(num(p.cantidad)===0&&p.estado==='No disponible')u.estado='Disponible';return u};
+ window.KDB={
+  onAuth:cb=>onAuthStateChanged(auth,cb),
+  signIn:(e,p)=>signInWithEmailAndPassword(auth,e,p),
+  signOut:()=>signOut(auth),
+  sub:(c,next,err)=>onSnapshot(collection(fs,c),s=>next(s.docs.map(d=>({id:d.id,...d.data()}))),err),
+  put:async(c,id,data)=>{const ref=id?doc(fs,c,id):doc(collection(fs,c));const o={...data};delete o.id;await setDoc(ref,o);return ref.id},
+  del:(c,id)=>deleteDoc(doc(fs,c,id)),
+  // Guarda una distribución y ajusta el stock del almacén en UNA sola operación atómica
+  saveDist:(prev,next)=>runTransaction(fs,async tx=>{
+   const delta={};
+   if(prev?.descontado&&prev.productoId)delta[prev.productoId]=(delta[prev.productoId]||0)+num(prev.cantidad);
+   if(next.descontado&&next.productoId)delta[next.productoId]=(delta[next.productoId]||0)-num(next.cantidad);
+   const snaps={};for(const id of Object.keys(delta))snaps[id]=await tx.get(doc(fs,'productos',id));
+   for(const [id,dv] of Object.entries(delta)){const sn=snaps[id];if(!sn.exists()||!dv)continue;const p=sn.data(),q=num(p.cantidad)+dv;
+    if(q<0)throw{code:'stock',message:`Stock insuficiente: ${p.nombre} tiene ${num(p.cantidad)} en almacén.`};tx.update(sn.ref,stockUpd(p,q))}
+   const ref=prev?.id?doc(fs,'distribucion',prev.id):doc(collection(fs,'distribucion'));const o={...next};delete o.id;tx.set(ref,o)}),
+  delDist:(rec,devolver)=>runTransaction(fs,async tx=>{
+   const sn=devolver&&rec.productoId?await tx.get(doc(fs,'productos',rec.productoId)):null;
+   if(sn?.exists()){const p=sn.data();tx.update(sn.ref,stockUpd(p,num(p.cantidad)+num(rec.cantidad)))}
+   tx.delete(doc(fs,'distribucion',rec.id))}),
+  seed:async data=>{const b=writeBatch(fs);for(const [c,rows] of Object.entries(data))for(const r of rows){const{id,...o}=r;b.set(doc(fs,c,id),o)}await b.commit()}
+ }}
+window.dispatchEvent(new Event('kdb-ready'));
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=s=>{if(!s)return '—';const[y,m,d]=String(s).split('-');return `${d}-${m}-${y}`};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const addM=(d,n)=>{const r=new Date(d.getFullYear(),d.getMonth()+n,1);const last=new Date(r.getFullYear(),r.getMonth()+1,0).getDate();r.setDate(Math.min(d.getDate(),last));return r};
+const N=v=>Number(v)||0;
+const LV={critica:{t:'Crítica',c:'red',o:0},alta:{t:'Alta',c:'orange',o:1},media:{t:'Media',c:'amber',o:2},preventiva:{t:'Preventiva',c:'sky',o:3},stock:{t:'Stock mínimo',c:'navy',o:4}};
+const DOT={red:'var(--red)',orange:'var(--orange)',amber:'var(--amber)',sky:'var(--sky)',navy:'var(--navy)'};
+const S={productos:[],distribucion:[],ubicaciones:[],unidades:[],catalogo:[]};
+const TITLES={dashboard:['Dashboard y alertas','Estado del inventario de salud ocupacional'],almacen:['Almacén central','Inventario de productos, lotes y vencimientos'],distribucion:['Distribución','Tópico, botiquines y maletines'],mantenimiento:['Panel de mantenimiento','Ubicaciones, unidades de medida y catálogo']};
+let canWrite=true,loaded=new Set(),chip='todas';
+
+function toast(m,e){const t=document.createElement('div');t.className='toast'+(e?' e':'');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+function banner(m){const b=$('#banner');if(!m){b.hidden=true;return}b.textContent=m;b.hidden=false}
+function sync(cls,m){const s=$('#sync');s.className='sync '+cls;s.querySelector('span').textContent=m}
+
+function nivel(p){if(!p.vence)return null;const d=parse(p.vence),t=today();if(d<=t)return 'critica';if(d<=addM(t,1))return 'alta';if(d<=addM(t,3))return 'media';if(d<=addM(t,6))return 'preventiva';return null}
+function msg(lv,p){if(lv==='stock'){const q=N(p.cantidad);return q===0?'Sin stock en almacén':`Quedan ${q} (${p.unidad||'Unidad'})`}
+ const days=Math.round((parse(p.vence)-today())/864e5);
+ if(days<0)return `Venció hace ${-days} día${days===-1?'':'s'} (${fmt(p.vence)})`;if(days===0)return `Vence hoy (${fmt(p.vence)})`;return `Vence en ${days} día${days===1?'':'s'} (${fmt(p.vence)})`}
+function alertas(){const a=[];for(const p of S.productos){const n=nivel(p);if(n)a.push({lv:n,p});if(N(p.cantidad)<=6)a.push({lv:'stock',p})}return a.sort((x,y)=>LV[x.lv].o-LV[y.lv].o||String(x.p.vence||'').localeCompare(String(y.p.vence||'')))}
+const tag=lv=>`<span class="tag t-${LV[lv].c}">${LV[lv].t}</span>`;
+const ubics=()=>[...S.ubicaciones].sort((a,b)=>N(a.orden)-N(b.orden)||String(a.nombre).localeCompare(b.nombre,'es',{numeric:true}));
+
+/* ---------- Render ---------- */
+function render(){
+ const al=alertas();
+ const n=al.length;
+ for(const el of [$('#bellN'),$('#navN')]){el.hidden=!n;el.textContent=n}
+ document.querySelectorAll('.w').forEach(e=>e.hidden=!canWrite);
+ rDash(al);rAlm();rDist();rMant();rPop(al);
+ $('#dlCat').innerHTML=S.catalogo.map(c=>`<option value="${esc(c.marca?c.nombre+' / '+c.marca:c.nombre)}">`).join('');
+}
+function rDash(al){
+ $('#k1').textContent=S.productos.length;
+ $('#k2').textContent=S.productos.reduce((s,p)=>s+N(p.cantidad),0).toLocaleString('es-PE');
+ $('#k3').textContent=al.filter(a=>a.lv==='critica'||a.lv==='alta').length;
+ $('#k4').textContent=al.filter(a=>a.lv==='stock').length;
+ const cnt=k=>k==='todas'?al.length:al.filter(a=>a.lv===k).length;
+ $('#chips').innerHTML=['todas',...Object.keys(LV)].map(k=>`<button class="chip${chip===k?' on':''}" data-c="${k}">${k==='todas'?'Todas':LV[k].t} · ${cnt(k)}</button>`).join('');
+ const list=chip==='todas'?al:al.filter(a=>a.lv===chip);
+ $('#alList').innerHTML=list.length?list.map(a=>`<div class="al"><span class="dot" style="background:${DOT[LV[a.lv].c]}"></span><div><b>${esc(a.p.nombre)}</b><small>Lote ${esc(a.p.lote)} · ${esc(msg(a.lv,a.p))}</small></div>${tag(a.lv)}</div>`).join(''):`<div class="empty">${loaded.size?'Sin alertas en esta categoría.':'Cargando…'}</div>`;
+ const m={};for(const d of S.distribucion){m[d.ubicacion]=(m[d.ubicacion]||0)+N(d.cantidad)}
+ const rows=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,10),mx=rows[0]?.[1]||1;
+ $('#byLoc').innerHTML=rows.length?rows.map(([u,q])=>`<div class="rw"><span>${esc(u)}</span><b style="font-variant-numeric:tabular-nums">${q}</b><div class="trk"><i style="width:${(q/mx*100).toFixed(1)}%"></i></div></div>`).join(''):'<div class="empty" style="padding:12px">Aún no hay distribuciones.</div>';
+}
+function rPop(al){
+ $('#pop').innerHTML=`<h4>${al.length} notificaci${al.length===1?'ón':'ones'} activa${al.length===1?'':'s'}</h4>`+(al.slice(0,30).map(a=>`<div class="al" style="padding:10px 8px"><span class="dot" style="background:${DOT[LV[a.lv].c]}"></span><div><b>${esc(a.p.nombre)}</b><small>${esc(msg(a.lv,a.p))}</small></div>${tag(a.lv)}</div>`).join('')||'<div class="empty">Todo en orden.</div>')+(al.length?'<div style="padding:8px"><a href="#dashboard" class="btn sm" style="text-decoration:none">Ver todas las alertas</a></div>':'');
+}
+const editI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+const delI='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>';
+const acts=(t,id)=>canWrite?`<div class="acts"><button class="ico" data-e="${t}" data-id="${esc(id)}" aria-label="Editar">${editI}</button><button class="ico del" data-x="${t}" data-id="${esc(id)}" aria-label="Eliminar">${delI}</button></div>`:'';
+function almRows(){const q=$('#aQ').value.trim().toLowerCase(),e=$('#aE').value;
+ return S.productos.filter(p=>(!e||p.estado===e)&&(!q||`${p.nombre} ${p.lote}`.toLowerCase().includes(q))).sort((a,b)=>String(a.nombre).localeCompare(b.nombre,'es'))}
+function rAlm(){
+ const r=almRows();
+ $('#aT').innerHTML=r.length?r.map(p=>{const lv=nivel(p),low=N(p.cantidad)<=6;
+  return `<tr><td><b>${esc(p.nombre)}</b></td><td>${esc(p.lote)}</td><td style="white-space:nowrap">${fmt(p.vence)}</td><td class="num"><b style="color:${low?'var(--red)':'inherit'}">${N(p.cantidad)}</b></td><td>${esc(p.unidad)}</td><td><span class="tag ${p.estado==='Disponible'?'t-green':'t-grey'}">${esc(p.estado)}</span></td><td>${[lv&&tag(lv),low&&tag('stock')].filter(Boolean).join(' ')}</td><td>${acts('p',p.id)}</td></tr>`}).join(''):`<tr><td colspan="8" class="empty">${loaded.size?'No hay productos que coincidan.':'Cargando…'}</td></tr>`;
+ $('#aC').textContent=`${r.length} de ${S.productos.length} productos`;
+}
+function distRows(){const u=$('#dU').value,q=$('#dQ').value.trim().toLowerCase();
+ return S.distribucion.filter(d=>(!u||d.ubicacion===u)&&(!q||`${d.producto} ${d.marca}`.toLowerCase().includes(q))).sort((a,b)=>String(b.fecha).localeCompare(a.fecha))}
+function rDist(){
+ const sel=$('#dU'),cur=sel.value;
+ sel.innerHTML='<option value="">Todas las ubicaciones</option>'+ubics().map(u=>`<option${u.nombre===cur?' selected':''}>${esc(u.nombre)}</option>`).join('');
+ const r=distRows();
+ $('#dT').innerHTML=r.length?r.map(d=>`<tr><td style="white-space:nowrap">${fmt(d.fecha)}</td><td><b>${esc(d.producto)}</b></td><td>${esc(d.marca)||'—'}</td><td>${esc(d.ubicacion)}</td><td class="num"><b>${N(d.cantidad)}</b></td><td>${d.descontado?'<span class="tag t-sky">Desde almacén</span>':'<span class="tag t-grey">Manual</span>'}</td><td>${acts('d',d.id)}</td></tr>`).join(''):`<tr><td colspan="7" class="empty">${loaded.size?'No hay registros para este filtro.':'Cargando…'}</td></tr>`;
+ $('#dC').textContent=`${r.length} registros · ${r.reduce((s,d)=>s+N(d.cantidad),0)} unidades${sel.value?' en '+sel.value:''}`;
+}
+function rMant(){
+ const li=(t,id,txt,sub)=>`<div class="li"><span>${esc(txt)}${sub?`<br><small>${esc(sub)}</small>`:''}</span>${acts(t,id)}</div>`;
+ $('#lU').innerHTML=ubics().map(u=>li('u',u.id,u.nombre)).join('')||'<div class="empty">Sin ubicaciones.</div>';
+ $('#lM').innerHTML=S.unidades.map(u=>li('m',u.id,u.nombre)).join('')||'<div class="empty">Sin unidades.</div>';
+ $('#lC').innerHTML=[...S.catalogo].sort((a,b)=>String(a.nombre).localeCompare(b.nombre,'es')).map(c=>li('c',c.id,c.nombre,[c.marca,c.unidad].filter(Boolean).join(' · '))).join('')||'<div class="empty">Catálogo vacío.</div>';
+}
+
+/* ---------- Navegación ---------- */
+function route(){const v=(location.hash||'#dashboard').slice(1);const k=TITLES[v]?v:'dashboard';
+ for(const s of document.querySelectorAll('.view'))s.hidden=s.id!=='v-'+k;
+ for(const a of document.querySelectorAll('.nav a'))a.classList.toggle('on',a.dataset.v===k);
+ $('#ttl').textContent=TITLES[k][0];$('#sub').textContent=TITLES[k][1];$('#pop').hidden=true}
+addEventListener('hashchange',route);route();
+
+/* ---------- Modal ---------- */
+let close=null;
+function modal(html){$('#md').innerHTML=html;$('#ov').hidden=false;setTimeout(()=>$('#md').querySelector('input:not([type=hidden]),select,button')?.focus(),30)}
+function shut(){$('#ov').hidden=true;$('#md').innerHTML='';if(close){const c=close;close=null;c(false)}}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')shut()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)shut()});
+function confirmar(titulo,texto,extra){return new Promise(res=>{
+ modal(`<h3>${esc(titulo)}</h3><p style="margin:0 0 14px;color:var(--mut)">${esc(texto)}</p>${extra?`<label class="chk"><input type="checkbox" id="cx" checked>${esc(extra)}</label>`:''}<div class="mf"><button class="btn" id="cN">Cancelar</button><button class="btn d" id="cS">Eliminar</button></div>`);
+ close=res;$('#cN').onclick=shut;$('#cS').onclick=()=>{const v={ok:true,extra:!!$('#cx')?.checked};close=null;$('#ov').hidden=true;res(v)}})}
+
+/* ---------- Escritura ---------- */
+async function put(col,id,data){if(!window.KDB?.put)throw new Error('sin conexión');return KDB.put(col,id,data)}
+async function del(col,id){await KDB.del(col,id)}
+function fail(e){console.error(e);if(e?.code==='permission-denied')toast('Sin permiso para guardar: revisa tu sesión o las reglas de Firestore.',1);else if(e?.code==='stock')toast(e.message,1);else toast('No se pudo guardar: '+(e?.message||'intenta de nuevo'),1)}
+
+/* ---------- Producto ---------- */
+function formProducto(p){
+ const u=S.unidades.map(x=>x.nombre);if(p?.unidad&&!u.includes(p.unidad))u.push(p.unidad);
+ modal(`<h3>${p?'Editar producto':'Nuevo producto'}</h3><form id="fP" novalidate>
+ <div class="fg"><label>Nombre del producto / Marca <em>*</em></label><input class="in" name="nombre" list="dlCat" required value="${esc(p?.nombre)}" placeholder="Ej. Paracetamol 500 mg / Genfar"></div>
+ <div class="two"><div class="fg"><label>Lote <em>*</em></label><input class="in" name="lote" required value="${esc(p?.lote)}"></div>
+ <div class="fg"><label>Fec. Venc.</label><input class="in" name="vence" type="date" value="${esc(p?.vence)}"><small>Opcional (tijeras, férulas…)</small></div></div>
+ <div class="two"><div class="fg"><label>Cantidad <em>*</em></label><input class="in" name="cantidad" type="number" min="0" step="1" inputmode="numeric" required value="${p?N(p.cantidad):''}"></div>
+ <div class="fg"><label>Unidad de medida <em>*</em></label><select class="in" name="unidad">${u.map(x=>`<option${x===p?.unidad?' selected':''}>${esc(x)}</option>`).join('')}</select></div></div>
+ <div class="fg"><label>Estado</label><select class="in" name="estado"><option${p?.estado!=='No disponible'?' selected':''}>Disponible</option><option${p?.estado==='No disponible'?' selected':''}>No disponible</option></select><small>Pasa a “No disponible” automáticamente si la cantidad es 0.</small></div>
+ <div class="err" id="fe"></div><div class="mf"><button type="button" class="btn" id="fc">Cancelar</button><button class="btn p">Guardar</button></div></form>`);
+ const f=$('#fP');$('#fc').onclick=shut;
+ f.cantidad.addEventListener('input',()=>{if(f.cantidad.value==='0')f.estado.value='No disponible'});
+ f.nombre.addEventListener('change',()=>{const c=S.catalogo.find(c=>(c.marca?c.nombre+' / '+c.marca:c.nombre)===f.nombre.value);if(c?.unidad&&[...f.unidad.options].some(o=>o.value===c.unidad))f.unidad.value=c.unidad});
+ f.onsubmit=async e=>{e.preventDefault();
+  const d={nombre:f.nombre.value.trim(),lote:f.lote.value.trim(),vence:f.vence.value||'',cantidad:parseInt(f.cantidad.value,10),unidad:f.unidad.value,estado:f.estado.value};
+  if(!d.nombre||!d.lote||!Number.isInteger(d.cantidad)||d.cantidad<0||!/^\d+(\.\d+)?$/.test(f.cantidad.value)){$('#fe').textContent='Completa nombre, lote y una cantidad entera (0 o más).';return}
+  if(d.cantidad===0)d.estado='No disponible';
+  d.actualizado=new Date().toISOString();
+  try{await put('productos',p?.id,d);shut();toast(p?'Producto actualizado':'Producto registrado')}catch(err){fail(err)}}
+}
+
+/* ---------- Distribución ---------- */
+function formDist(r){
+ const prods=[...S.productos].sort((a,b)=>String(a.nombre).localeCompare(b.nombre,'es'));
+ modal(`<h3>${r?'Editar distribución':'Registrar distribución'}</h3><form id="fD" novalidate>
+ <div class="fg"><label>Origen</label><select class="in" name="pid"><option value="">— Ingreso manual (sin descontar stock) —</option>${prods.map(p=>`<option value="${esc(p.id)}"${r?.productoId===p.id?' selected':''}>${esc(p.nombre)} · Lote ${esc(p.lote)} · stock ${N(p.cantidad)}</option>`).join('')}</select></div>
+ <div class="fg"><label>Producto / Presentación <em>*</em></label><input class="in" name="producto" required value="${esc(r?.producto)}"></div>
+ <div class="fg"><label>Marca</label><input class="in" name="marca" value="${esc(r?.marca)}"></div>
+ <div class="fg"><label>Ubicación <em>*</em></label><select class="in" name="ubicacion">${ubics().map(u=>`<option${u.nombre===r?.ubicacion?' selected':''}>${esc(u.nombre)}</option>`).join('')}</select></div>
+ <div class="two"><div class="fg"><label>Cantidad <em>*</em></label><input class="in" name="cantidad" type="number" min="1" step="1" inputmode="numeric" required value="${r?N(r.cantidad):''}"></div>
+ <div class="fg"><label>Fecha de registro</label><input class="in" name="fecha" type="date" value="${esc(r?.fecha||ymd(today()))}"></div></div>
+ <label class="chk" id="dsc"><input type="checkbox" name="desc">Descontar del stock de Almacén</label>
+ <div class="err" id="fe"></div><div class="mf"><button type="button" class="btn" id="fc">Cancelar</button><button class="btn p">Guardar</button></div></form>`);
+ const f=$('#fD');$('#fc').onclick=shut;
+ const sync2=fill=>{const p=S.productos.find(x=>x.id===f.pid.value);$('#dsc').hidden=!p;
+  if(p&&fill){const [n,m]=String(p.nombre).split(' / ');f.producto.value=n.trim();f.marca.value=(m||'').trim()}
+  f.desc.checked=!!p&&f.ubicacion.value!=='Almacen'};
+ sync2(false);if(r)f.desc.checked=!!r.descontado;
+ f.pid.onchange=()=>sync2(true);f.ubicacion.onchange=()=>{if(S.productos.some(x=>x.id===f.pid.value))f.desc.checked=f.ubicacion.value!=='Almacen'};
+ f.onsubmit=async e=>{e.preventDefault();
+  const q=parseInt(f.cantidad.value,10),p=S.productos.find(x=>x.id===f.pid.value);
+  const d={producto:f.producto.value.trim(),marca:f.marca.value.trim(),ubicacion:f.ubicacion.value,cantidad:q,fecha:f.fecha.value||ymd(today()),productoId:p?p.id:'',descontado:!!(p&&f.desc.checked)};
+  if(!d.producto||!d.ubicacion||!Number.isInteger(q)||q<1){$('#fe').textContent='Completa producto, ubicación y una cantidad entera mayor a 0.';return}
+  try{await KDB.saveDist(r,d);shut();toast(d.descontado?`Registrado. Se descontaron ${q} del almacén.`:'Distribución registrada')}
+  catch(err){if(err?.code==='stock')$('#fe').textContent=err.message;else fail(err)}}
+}
+
+/* ---------- Mantenimiento ---------- */
+function formSimple(t,x){const col=t==='u'?'ubicaciones':'unidades',lbl=t==='u'?'ubicación':'unidad de medida';
+ modal(`<h3>Editar ${lbl}</h3><form id="fS"><div class="fg"><label>Nombre <em>*</em></label><input class="in" name="n" required value="${esc(x.nombre)}"></div>${t==='u'?`<div class="fg"><label>Orden en la lista</label><input class="in" name="o" type="number" step="1" value="${N(x.orden)}"></div>`:''}<div class="err" id="fe"></div><div class="mf"><button type="button" class="btn" id="fc">Cancelar</button><button class="btn p">Guardar</button></div></form>`);
+ const f=$('#fS');$('#fc').onclick=shut;
+ f.onsubmit=async e=>{e.preventDefault();const n=f.n.value.trim();if(!n)return;
+  const d={nombre:n};if(t==='u')d.orden=N(f.o.value);
+  try{await put(col,x.id,d);
+   // renombrar en registros existentes
+   if(n!==x.nombre){if(t==='u')for(const r of S.distribucion.filter(r=>r.ubicacion===x.nombre)){const c={...r};delete c.id;c.ubicacion=n;await put('distribucion',r.id,c)}
+    else for(const p of S.productos.filter(p=>p.unidad===x.nombre)){const c={...p};delete c.id;c.unidad=n;await put('productos',p.id,c)}}
+   shut();toast('Guardado')}catch(err){fail(err)}}}
+function formCat(c){
+ modal(`<h3>${c?'Editar producto del catálogo':'Agregar al catálogo'}</h3><form id="fK"><div class="fg"><label>Producto / Presentación <em>*</em></label><input class="in" name="n" required value="${esc(c?.nombre)}"></div><div class="fg"><label>Marca</label><input class="in" name="m" value="${esc(c?.marca)}"></div><div class="fg"><label>Unidad de medida</label><select class="in" name="u">${S.unidades.map(u=>`<option${u.nombre===c?.unidad?' selected':''}>${esc(u.nombre)}</option>`).join('')}</select></div><div class="mf"><button type="button" class="btn" id="fc">Cancelar</button><button class="btn p">Guardar</button></div></form>`);
+ const f=$('#fK');$('#fc').onclick=shut;
+ f.onsubmit=async e=>{e.preventDefault();const n=f.n.value.trim();if(!n)return;try{await put('catalogo',c?.id,{nombre:n,marca:f.m.value.trim(),unidad:f.u.value});shut();toast('Catálogo actualizado')}catch(err){fail(err)}}}
+async function addSimple(col,inp,extra){const n=inp.value.trim();if(!n)return;
+ if(S[col].some(x=>String(x.nombre).toLowerCase()===n.toLowerCase())){toast('Ya existe: '+n,1);return}
+ try{await put(col,null,{nombre:n,...extra});inp.value='';toast('Agregado: '+n)}catch(e){fail(e)}}
+$('#fU').onsubmit=e=>{e.preventDefault();addSimple('ubicaciones',$('#nU'),{orden:Math.max(0,...S.ubicaciones.map(u=>N(u.orden)))+1})};
+$('#fM').onsubmit=e=>{e.preventDefault();addSimple('unidades',$('#nM'),{})};
+$('#nC').onclick=()=>formCat(null);
+$('#aN').onclick=()=>formProducto(null);
+$('#dN').onclick=()=>{if(!S.ubicaciones.length){toast('Primero registra ubicaciones en Mantenimiento.',1);return}formDist(null)};
+
+/* ---------- Acciones de fila ---------- */
+document.addEventListener('click',async e=>{
+ const c=e.target.closest('[data-c]');if(c){chip=c.dataset.c;render();return}
+ const b=e.target.closest('[data-e],[data-x]');if(!b)return;
+ const id=b.dataset.id,t=b.dataset.e||b.dataset.x,isDel=!!b.dataset.x;
+ const map={p:'productos',d:'distribucion',u:'ubicaciones',m:'unidades',c:'catalogo'},col=map[t],x=S[col].find(r=>r.id===id);if(!x)return;
+ if(!isDel){({p:formProducto,d:formDist,u:r=>formSimple('u',r),m:r=>formSimple('m',r),c:formCat})[t](x);return}
+ let txt='Esta acción no se puede deshacer.',extra=null,ttl='¿Eliminar registro?';
+ if(t==='p'){ttl='¿Eliminar producto?';txt=`Se eliminará “${x.nombre}” (lote ${x.lote}) del almacén. Esta acción no se puede deshacer.`}
+ if(t==='d'){ttl='¿Eliminar distribución?';txt=`${x.cantidad} de “${x.producto}” en ${x.ubicacion} (${fmt(x.fecha)}).`;if(x.descontado&&S.productos.some(p=>p.id===x.productoId))extra=`Devolver ${x.cantidad} al stock de almacén`}
+ if(t==='u'){const k=S.distribucion.filter(r=>r.ubicacion===x.nombre).length;ttl='¿Eliminar ubicación?';txt=`“${x.nombre}” dejará de aparecer en el desplegable.${k?` Sus ${k} registros de distribución se conservan.`:''}`}
+ if(t==='m'){const k=S.productos.filter(p=>p.unidad===x.nombre).length;ttl='¿Eliminar unidad de medida?';txt=`“${x.nombre}”${k?` la usan ${k} productos; conservarán el valor.`:'.'}`}
+ if(t==='c'){ttl='¿Eliminar del catálogo?';txt=`“${x.nombre}” se quitará del catálogo base. No afecta al almacén.`}
+ const r=await confirmar(ttl,txt,extra);if(!r)return;
+ try{if(t==='d')await KDB.delDist(x,!!r.extra);else await del(col,id);
+  toast('Eliminado')}catch(err){fail(err)}
+});
+$('#bell').addEventListener('click',e=>{if(e.target.closest('#pop'))return;$('#pop').hidden=!$('#pop').hidden});
+document.addEventListener('click',e=>{if(!e.target.closest('#bell'))$('#pop').hidden=true});
+['#aQ','#aE'].forEach(s=>$(s).addEventListener('input',rAlm));
+['#dU','#dQ'].forEach(s=>$(s).addEventListener('input',rDist));
+
+/* ---------- Exportar ---------- */
+const csvCell=v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+async function exportar(name,head,rows){
+ const csv='﻿'+[head,...rows].map(r=>r.map(csvCell).join(';')).join('\r\n');
+ const filename=`${name}_${ymd(today())}.csv`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=filename;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Archivo descargado: '+filename)
+}
+$('#aX').onclick=()=>exportar('almacen_ipen',['Nombre del producto / Marca','Lote','Fec. Venc.','Cantidad','Unidad de medida','Estado','Alerta'],almRows().map(p=>[p.nombre,p.lote,p.vence?fmt(p.vence):'',N(p.cantidad),p.unidad,p.estado,[nivel(p)&&LV[nivel(p)].t,N(p.cantidad)<=6&&'Stock mínimo'].filter(Boolean).join(', ')]));
+$('#dX').onclick=()=>exportar('distribucion_ipen',['Fecha de registro','Producto / Presentación','Marca','Ubicación','Cantidad','Origen'],distRows().map(d=>[fmt(d.fecha),d.producto,d.marca,d.ubicacion,N(d.cantidad),d.descontado?'Almacén':'Manual']));
+
+/* ---------- Conexión a Firebase (nube) ---------- */
+render();
+let unsubs=[],timer=null;
+function showLogin(){$('#login').hidden=false;sync('err','Sesión cerrada');setTimeout(()=>$('#lE').focus(),30)}
+function seedData(){const t=today(),d=n=>{const x=new Date(t);x.setDate(x.getDate()+n);return ymd(x)};
+ const U=['Almacen','Topico','Botiquin 1 UFV','Botiquin 2 LAB Sec','Botiquin 3 Planta de Gest. Residuos Radioactivos','Botiquin 4 SEIN','Botiquin 5 PPR','Botiquin 6 Edificios de Reactores 1 primer piso','Botiquin 7 Edificios de Reactores 3 primer piso','Botiquin 8 Administracion','Botiquin 9 Sede Central','Botiquin 10 San isidro','Botiquin 11 Magdalena','Maletin 1 UFV','Maletin 2 LAB Sec','Maletin 3 Planta de Gest. Residuos Radioactivos','Maletin 4 SEIN','Maletin 5 PPR','Maletin 6 Edificios de Reactores 1 primer piso','Maletin 7 Edificios de Reactores 3 primer piso','Maletin 8 Administracion'];
+ const C=[['Alcohol 70° 1 L','Alkofarma','Unidad'],['Paracetamol 500 mg x 100 tab','Genfar','Unidad'],['Cloruro de Sodio 0.9% 1 L','B. Braun','Unidad'],['Yodopovidona 10% 120 mL','Farmindustria','Unidad'],['Vendas elásticas 4"','3M','Paquete x 5'],['Tijera punta roma','Medicor','Unidad'],['Gasa estéril 10x10 cm','Hartmann','Paquete x 5']];
+ const P=[['AL2405',ymd(addM(t,5)),24,'Unidad'],['PC1123',d(80),40,'Unidad'],['CS0921',d(20),5,'Unidad'],['YP0812',d(0),12,'Unidad'],['VE3301','',4,'Paquete x 5'],['TP0001','',8,'Unidad'],['GA0721',d(-13),0,'Paquete x 5']];
+ const D=[[0,'Topico',6,-23],[1,'Botiquin 9 Sede Central',4,-19],[3,'Botiquin 1 UFV',2,-15],[4,'Maletin 4 SEIN',2,-12],[5,'Botiquin 9 Sede Central',1,-8],[2,'Topico',3,-2]];
+ return{ubicaciones:U.map((n,i)=>({id:'u'+pad(i+1),nombre:n,orden:i+1})),unidades:[{id:'m1',nombre:'Paquete x 5'},{id:'m2',nombre:'Unidad'}],
+  catalogo:C.map((c,i)=>({id:'c'+(i+1),nombre:c[0],marca:c[1],unidad:c[2]})),
+  productos:P.map((p,i)=>({id:'p'+(i+1),nombre:C[i][0]+' / '+C[i][1],lote:p[0],vence:p[1],cantidad:p[2],unidad:p[3],estado:p[2]?'Disponible':'No disponible'})),
+  distribucion:D.map((x,i)=>({id:'d'+(i+1),producto:C[x[0]][0],marca:C[x[0]][1],ubicacion:x[1],cantidad:x[2],fecha:d(x[3]),productoId:'p'+(x[0]+1),descontado:true}))}}
+function checkEmpty(){const empty=Object.values(S).every(a=>!a.length);$('#seed').hidden=!empty}
+$('#seedB').onclick=async e=>{e.target.disabled=true;try{await KDB.seed(seedData());toast('Datos iniciales cargados')}catch(err){fail(err)}e.target.disabled=false};
+$('#fL').onsubmit=async e=>{e.preventDefault();$('#lErr').textContent='';const b=e.target.querySelector('button');b.disabled=true;
+ try{await KDB.signIn($('#lE').value.trim(),$('#lP').value);$('#lP').value=''}catch(err){$('#lErr').textContent=/network/.test(err?.code)?'Sin conexión a internet.':'Correo o contraseña incorrectos.'}b.disabled=false};
+$('#out').onclick=()=>KDB?.signOut?.();
+function init(){const K=window.KDB;
+ if(!K||K.error){sync('err','Sin configurar');banner('Falta configurar la conexión: edita firebase-config.js con los datos de tu proyecto Firebase.');return}
+ K.onAuth(u=>{unsubs.forEach(f=>f());unsubs=[];loaded.clear();clearTimeout(timer);
+  if(!u){Object.keys(S).forEach(k=>S[k]=[]);render();showLogin();return}
+  $('#login').hidden=true;banner('');sync('','Conectando…');
+  timer=setTimeout(()=>{if(loaded.size<5){sync('err','Sin conexión');banner('No se puede conectar con Firebase todavía. Revisa tu conexión.')}},10000);
+  unsubs=Object.keys(S).map(k=>K.sub(k,rows=>{S[k]=rows;loaded.add(k);if(loaded.size===5){clearTimeout(timer);banner('');sync('ok','Sincronizado en tiempo real');checkEmpty()}render()},
+   err=>{clearTimeout(timer);sync('err','Error de conexión');banner(err?.code==='permission-denied'?'Sin permiso de lectura: revisa las reglas de Firestore (paso 4 de la guía).':'Error de conexión con Firebase: '+(err?.message||''))}))})}
+if(window.KDB)init();else{addEventListener('kdb-ready',init,{once:true});setTimeout(()=>{if(!window.KDB){sync('err','Sin conexión');banner('No se pudo cargar Firebase. Revisa tu conexión a internet.')}},12000)}
+}
+</script>
+</body>
+</html>
